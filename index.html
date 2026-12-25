@@ -1253,6 +1253,11 @@ function nameLine(p) {
   return wrap;
 }
 
+const esc = x => String(x??'').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+function toast(msg){ const t=el('div',null,msg); t.setAttribute('role','status');
+  t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:9999;background:#38bdf8;color:#04121c;padding:10px 16px;border-radius:20px;font-weight:700;font-size:14px';
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3000); }
+
 function ago(t) {
   const s = (Date.now()-new Date(t))/1000;
   if (s<60) return 'now';
@@ -1337,12 +1342,12 @@ async function boot(uid) {
   pillAv.onclick = null;
   pill.appendChild(pillAv);
   const meta=el('div','meta');
-  meta.innerHTML=`<div style="font-weight:700;font-size:14px">${me.display_name}</div><div style="color:var(--muted);font-size:12px">@${me.handle}</div>`;
+  meta.innerHTML=`<div style="font-weight:700;font-size:14px">${esc(me.display_name)}</div><div style="color:var(--muted);font-size:12px">@${esc(me.handle)}</div>`;
   pill.appendChild(meta);
   await load();
   handleRoute();
   clearTimeout(timer);
-  sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
+  if (!sb.getChannels().length) sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
 }
 
 async function load() {
@@ -1361,8 +1366,11 @@ async function load() {
 }
 
 function rich(box,text) {
-  text.split(/(#\w+|@\w+)/g).forEach(s=>{
-    if (/^[#@]\w+$/.test(s)) {
+  text.split(/(https?:\/\/[^\s]+|#\w+|@\w+)/g).forEach(s=>{
+    if (/^https?:\/\//.test(s)) {
+      const l=el('a','tag',s); l.href=s; l.target='_blank'; l.rel='noopener noreferrer';
+      l.onclick=e=>e.stopPropagation(); box.appendChild(l);
+    } else if (/^[#@]\w+$/.test(s)) {
       const a=el('span','tag',s);
       a.onclick=e=>{ e.stopPropagation(); s[0]==='#' ? (view={t:'tag',v:s},render()) : openProfile(s.slice(1).toLowerCase()); };
       box.appendChild(a);
@@ -1375,7 +1383,7 @@ function postEl(p, isReply) {
   card.appendChild(avatar(p.profiles));
   const body=el('div','post-body');
   const header=nameLine(p.profiles);
-  header.appendChild(el('span','time',' · '+ago(p.created_at)));
+  header.appendChild(el('span','time',' · '+ago(p.created_at)+(p.edited_at?' · edited':'')));
   body.appendChild(header);
   const content=el('div','content'); rich(content,p.body); body.appendChild(content);
   if (p.image_url) {
@@ -1391,6 +1399,7 @@ function postEl(p, isReply) {
   likeBtn.innerHTML = `${liked ? ICONS.heartFill : ICONS.heart}<span>${mine.length}</span>`;
   likeBtn.onclick=async e=>{
     e.stopPropagation();
+    likeBtn.disabled = true;
     if (liked) await sb.from('likes').delete().match({user_id:me.id,post_id:p.id});
     else await sb.from('likes').insert({user_id:me.id,post_id:p.id});
     load();
@@ -1408,6 +1417,18 @@ function postEl(p, isReply) {
       $('txt').focus();
     };
     acts.appendChild(rb);
+  }
+
+  if (p.user_id===me.id && Date.now()-new Date(p.created_at) < 9e5) {
+    const eb=el('button',null,'Edit');
+    eb.onclick=async e=>{
+      e.stopPropagation();
+      const next=prompt('Edit post', p.body);
+      if (next===null || !next.trim() || next===p.body) return;
+      const {error}=await sb.from('posts').update({body:next.trim().slice(0,500)}).eq('id',p.id);
+      toast(error ? error.message : 'Post updated'); load();
+    };
+    acts.appendChild(eb);
   }
 
   if (p.user_id===me.id || me.is_admin) {
@@ -1497,7 +1518,7 @@ function render() {
     topbar.innerHTML = `
       <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
       <div>
-        <div>${u.display_name}</div>
+        <div>${esc(u.display_name)}</div>
         <small>${posts.filter(p => p.user_id === u.id && !p.parent_id).length} posts</small>
       </div>
     `;
@@ -1506,7 +1527,7 @@ function render() {
   if (view.t==='tag') {
     topbar.innerHTML = `
       <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
-      <div>${view.v}</div>
+      <div>${esc(view.v)}</div>
     `;
   }
 
@@ -1634,11 +1655,11 @@ async function doPost(body, file, isModal=false) {
   const { error } = await sb.from('posts').insert({
     user_id: me.id,
     body: body.trim(),
-    parent_id: replyTo ? replyTo.id : null,
+    parent_id: (!isModal && replyTo) ? replyTo.id : null,
     image_url: img || null
   });
   if (error) {
-    alert(error.message);
+    toast(error.message);
     btn.disabled = false;
   } else {
     if (isModal) closeCompose();
@@ -1651,6 +1672,7 @@ async function doPost(body, file, isModal=false) {
       replyTo = null;
       $('ctx').classList.add('hide');
     }
+    toast('Posted');
     load();
   }
 }
@@ -1659,12 +1681,12 @@ $('modalSend').onclick = () => doPost($('modalTxt').value, modalPending, true);
 
 async function upl(file) {
   if (!file.type.startsWith('image/') || file.size > 3e6) {
-    alert('Image under 3MB only');
+    toast('Image under 3MB only');
     return null;
   }
   const path = `${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${(file.name.split('.').pop()||'png').replace(/\W/g,'')}`;
   const { error } = await sb.storage.from('uploads').upload(path, file);
-  if (error) { alert(error.message); return null; }
+  if (error) { toast(error.message); return null; }
   return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
 }
 
@@ -1678,12 +1700,17 @@ $('eSave').onclick = async () => {
     const u = await upl(f);
     if (u) av = u;
   }
-  await sb.from('profiles').update({
+  let banner = me.banner_url || '';
+  const bf = $('eBanner').files[0];
+  if (bf) banner = (await upl(bf)) || banner;
+  const { error: saveError } = await sb.from('profiles').update({
+    banner_url: banner,
     display_name: $('eName').value.trim() || me.display_name,
     bio: $('eBio').value,
     color: $('eColor').value,
     avatar_url: av
   }).eq('id', me.id);
+  toast(saveError ? saveError.message : 'Profile saved');
   saveBtn.disabled = false;
   saveBtn.textContent = 'Save';
   editD.close();
