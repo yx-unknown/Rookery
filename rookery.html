@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rookery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050507;
+    --bg-elevated: rgba(18, 19, 24, 0.78);
+    --card: #0e1015;
+    --input-bg: #12141c;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f1f3f5;
+    --muted: #8b929a;
+    --accent: #38bdf8;
+    --accent-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+    --pink: #f43f5e;
+    --danger: #ef4444;
+    --hover: rgba(255, 255, 255, 0.06);
+    --glow: 0 8px 28px rgba(56, 189, 248, 0.25);
+  }
+
+  [data-theme="light"] {
+    --bg: #f8fafc;
+    --bg-elevated: rgba(255, 255, 255, 0.85);
+    --card: #ffffff;
+    --input-bg: #f1f5f9;
+    --border: rgba(15, 23, 42, 0.1);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --text: #0f172a;
+    --muted: #64748b;
+    --hover: rgba(15, 23, 42, 0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 35%),
+      radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.08), transparent 35%);
+    color: var(--text);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: var(--text);
+    border: none;
+    outline: none;
+    background: none;
+  }
+  button { cursor: pointer; transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  /* Icon utility */
+  .ico {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .ico-sm { width: 15px; height: 15px; }
+  .ico-lg { width: 22px; height: 22px; }
+
+  /* Custom Brand Logo Slot */
+  .brand-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: inherit;
+  }
+  .auth-logo-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.16));
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+    overflow: hidden;
+    padding: 8px;
+  }
+
+  /* Smooth scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(139, 146, 154, 0.3); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(139, 146, 154, 0.5); }
+
+  /* ===== BAN PAGE ===== */
+  .ban-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at center, #23060a 0%, var(--bg) 70%);
+    padding: 24px;
+    text-align: center;
+    animation: fadeIn 0.35s ease;
+  }
+  .ban-card {
+    max-width: 440px;
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    padding: 36px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .ban-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+  }
+  .ban-title { font-size: 26px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .ban-type {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 18px;
+  }
+  .ban-type.permanent { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .ban-type.temporary { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .ban-reason { color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+  .ban-until {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 22px;
+  }
+  .ban-until-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .ban-until-date { font-size: 17px; font-weight: 700; }
+  .ban-footer { color: var(--muted); font-size: 13px; }
+
+  /* ===== LAYOUT ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 610px) 310px;
+    justify-content: center;
+    max-width: 1240px;
+    margin: 0 auto;
+    min-height: 100vh;
+    gap: 0 12px;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    padding: 12px 10px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    margin: 2px 0 14px 6px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(99, 102, 241, 0.16));
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.16);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .logo:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(56, 189, 248, 0.3);
+  }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .nav button:hover { background: var(--hover); color: var(--text); transform: translateX(2px); }
+  .nav button.active {
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--text);
+    font-weight: 700;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+  }
+  .nav svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+  .post-btn {
+    background: var(--accent-grad);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 13px;
+    border-radius: 999px;
+    margin: 16px 4px 0;
+    width: calc(100% - 8px);
+    box-shadow: var(--glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .post-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 10px 30px rgba(56, 189, 248, 0.38); }
+  .post-btn:active { transform: translateY(0); }
+
+  .user-pill {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .user-pill:hover { background: var(--hover); border-color: var(--border); }
+
+  /* ===== MAIN FEED ===== */
+  .main {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    background: rgba(10, 11, 15, 0.45);
+    min-height: 100vh;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevated);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    z-index: 10;
+  }
+  .topbar .back {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--text);
+  }
+  .topbar .back:hover { background: var(--hover); }
+  .topbar small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.15);
+  }
+  .tabs button {
+    flex: 1;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--muted);
+    position: relative;
+  }
+  .tabs button:hover { background: var(--hover); color: var(--text); }
+  .tabs button.active { color: var(--text); font-weight: 700; }
+  .tabs button.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 3px;
+    background: var(--accent-grad);
+    border-radius: 999px;
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  #feed { animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .composer {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .composer textarea {
+    width: 100%;
+    font-size: 17px;
+    resize: none;
+    min-height: 68px;
+    background: transparent;
+    color: var(--text);
+  }
+  .composer textarea::placeholder { color: var(--muted); }
+  .composer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .composer-icons { display: flex; align-items: center; gap: 8px; color: var(--accent); }
+  .composer-icons label {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .composer-icons label:hover { background: rgba(56, 189, 248, 0.14); }
+
+  .btn-post {
+    background: var(--accent-grad);
+    color: #fff;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  }
+  .btn-post:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-post:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  .reply-ctx {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  /* ===== PROFILE ===== */
+  .profile-banner {
+    height: 170px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-header { padding: 12px 18px 18px; }
+  .profile-avatar-wrap {
+    margin-top: -62px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .profile-avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    background-color: var(--card);
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .profile-actions { display: flex; gap: 8px; }
+  .btn-outline {
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 999px;
+  }
+  .btn-outline:hover { background: var(--hover); border-color: var(--accent); }
+  .btn-follow {
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 18px;
+    border-radius: 999px;
+  }
+  .btn-follow:hover { opacity: 0.9; }
+
+  .profile-name {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .profile-handle { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .profile-bio { margin-top: 12px; white-space: pre-wrap; line-height: 1.5; }
+  .profile-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .profile-stats {
+    display: flex;
+    gap: 18px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .profile-stats strong { color: var(--text); }
+
+  /* ===== POSTS ===== */
+  .post {
+    display: flex;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s ease;
+  }
+  .post:hover { background: rgba(255, 255, 255, 0.02); }
+  .post.reply {
+    padding-left: 44px;
+    background: rgba(255, 255, 255, 0.01);
+    position: relative;
+  }
+  .post.reply::before {
+    content: '';
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+  }
+  .post-body { flex: 1; min-width: 0; }
+  .post-header { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .name { font-weight: 700; cursor: pointer; }
+  .name:hover { text-decoration: underline; }
+  .handle, .time { color: var(--muted); font-size: 14px; }
+  .badge {
+    font-size: 11px;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .check { width: 16px; height: 16px; display: block; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45)); }
+  .content { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .content .tag { color: var(--accent); cursor: pointer; font-weight: 500; }
+  .content .tag:hover { text-decoration: underline; }
+  .post-img {
+    margin-top: 12px;
+    max-width: 100%;
+    max-height: 380px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: block;
+    cursor: zoom-in;
+  }
+  .actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    margin-left: -8px;
+    color: var(--muted);
+  }
+  .actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .actions button:hover { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+  .actions button.liked { color: var(--pink); }
+  .actions button.liked:hover { background: rgba(244, 63, 94, 0.12); color: var(--pink); }
+  .actions button.del-btn:hover { background: rgba(239, 68, 68, 0.12); color: #f87171; }
+
+  /* ===== RIGHT SIDEBAR ===== */
+  .right {
+    padding: 12px 10px 0 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .search {
+    background: var(--card);
+    border-radius: 999px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .search input { width: 100%; font-size: 14px; }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14); }
+  .widget {
+    background: var(--card);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .widget h3 {
+    padding: 14px 16px 10px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .widget-item {
+    padding: 10px 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== AUTH ===== */
+  .auth-screen {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at top, #0f1c36 0%, var(--bg) 65%);
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 36px 32px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    animation: scaleIn 0.3s ease;
+  }
+  .auth-box h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 4px; }
+  .auth-box p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+  .auth-box input:not([type="color"]) {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--input-bg);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .auth-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16); }
+  .auth-box .btn {
+    width: 100%;
+    background: var(--accent-grad);
+    color: #fff;
+    font-weight: 700;
+    padding: 13px;
+    border-radius: 999px;
+    margin-top: 6px;
+    box-shadow: var(--glow);
+  }
+  .auth-box .btn:hover { filter: brightness(1.08); }
+  .err { color: #f87171; font-size: 13px; min-height: 20px; margin-bottom: 4px; }
+
+  .empty { padding: 56px 20px; text-align: center; color: var(--muted); font-size: 15px; }
+  .hide { display: none !important; }
+
+  /* ===== MODALS & DIALOGS (STRICTLY CENTERED) ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: grid;
+    place-items: center;
+    z-index: 100;
+    animation: fadeIn 0.18s ease;
+    padding: 16px;
+  }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    width: min(540px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    animation: scaleIn 0.22s ease;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-body { padding: 18px; }
+  .icon-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+  .icon-close:hover { background: var(--hover); color: var(--text); }
+
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row button {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-strong);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .settings-row button:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Native <dialog> centering & styling */
+  dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    background: transparent;
+    padding: 0;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    color: var(--text);
+    overflow: visible;
+  }
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: fadeIn 0.18s ease;
+  }
+
+  .edit-modal {
+    width: min(540px, 94vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+    animation: scaleIn 0.22s ease;
+  }
+  .edit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    background: var(--bg-elevated);
+    backdrop-filter: blur(12px);
+    z-index: 5;
+    border-bottom: 1px solid var(--border);
+  }
+  .edit-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .edit-banner {
+    height: 150px;
+    background: linear-gradient(135deg, #0f172a, #1e1b4b, #0c4a6e);
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+  .edit-banner-btn {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .edit-banner-btn:hover { background: rgba(0, 0, 0, 0.55); }
+  .edit-cam-pill {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(6px);
+  }
+  .edit-avatar-wrap {
+    margin: -50px 18px 0;
+    position: relative;
+    width: 100px;
+  }
+  .edit-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid var(--card);
+    background-color: var(--input-bg);
+    background-size: cover;
+    background-position: center;
+    display: grid;
+    place-items: center;
+    font-size: 36px;
+    font-weight: 800;
+  }
+  .edit-avatar-btn {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    display: grid;
+    place-items: center;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .edit-avatar-btn:hover { background: rgba(0, 0, 0, 0.65); }
+  .edit-fields { padding: 18px 18px 24px; }
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input:not([type="color"]), .field textarea {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 15px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  .field textarea { min-height: 82px; resize: vertical; }
+  .char-count {
+    text-align: right;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ===== ADMIN PANEL ===== */
+  .admin-panel {
+    width: min(500px, 94vw);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+    animation: scaleIn 0.22s ease;
+  }
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .admin-select {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .admin-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  .admin-empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 14px;
+  }
+  .admin-member {
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .admin-input {
+    width: 100%;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .admin-input:focus { border-color: var(--accent); }
+  .ban-controls {
+    margin-top: 10px;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .ban-controls label.field-lbl {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 6px 0 4px;
+  }
+  .ban-controls select,
+  .ban-controls textarea {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 74px minmax(0, 1fr); gap: 0; }
+    .right { display: none; }
+    .logo { margin-left: 3px; }
+    .nav button { justify-content: center; padding: 12px; }
+    .nav span, .post-btn span, .user-pill .meta { display: none; }
+    .post-btn { width: 46px; height: 46px; padding: 0; margin: 14px auto 0; }
+    .post-btn .mobile-plus { display: block !important; }
+    .user-pill { justify-content: center; padding: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BAN SCREEN -->
+<div id="banView" class="ban-screen hide">
+  <div class="ban-card">
+    <div class="ban-icon">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    </div>
+    <div class="ban-title">You are banned</div>
+    <div id="banType" class="ban-type permanent">Permanent Ban</div>
+    <div id="banReason" class="ban-reason">No reason provided.</div>
+    <div id="banUntilWrap" class="ban-until hide">
+      <div class="ban-until-label">Banned until</div>
+      <div id="banUntilDate" class="ban-until-date">—</div>
+    </div>
+    <div class="ban-footer">
+      This restriction was applied by the Rookery moderators.<br>
+      If you believe this is a mistake, contact an admin.
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<div id="authView" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo-wrap" data-brand-slot></div>
+    <h1>Rookery</h1>
+    <p id="authSub">Sign in to the flock</p>
+    <div id="signupFields" class="hide">
+      <input id="aHandle" placeholder="Handle" maxlength="20">
+      <input id="aName" placeholder="Display name" maxlength="30">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:6px 10px;background:var(--input-bg);border-radius:10px;border:1px solid var(--border)">
+        <span style="color:var(--muted);font-size:14px">Avatar color</span>
+        <input id="aColor" type="color" value="#38bdf8" style="width:38px;height:28px;border:none;border-radius:6px;cursor:pointer">
+      </div>
+    </div>
+    <input id="aEmail" type="email" placeholder="Email">
+    <input id="aPass" type="password" placeholder="Password">
+    <div class="err" id="aErr"></div>
+    <button class="btn" id="aGo">Sign in</button>
+    <div style="margin-top:18px;text-align:center">
+      <button id="aSwap" style="color:var(--accent);font-size:14px;font-weight:600">Create an account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="hide">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo" onclick="goHome()" title="Rookery Home" data-brand-slot></div>
+      <nav class="nav">
+        <button id="navHome" class="active" onclick="goHome()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button id="navProfile" onclick="openMyProfile()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
+        <button id="admBtn" class="hide" onclick="openAdmin()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Admin</span>
+        </button>
+        <button onclick="sb.auth.signOut()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Log out</span>
+        </button>
+      </nav>
+      <button class="post-btn" onclick="openCompose()">
+        <svg class="ico mobile-plus hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Post</span>
+      </button>
+      <div class="user-pill" id="mePill" onclick="openSettings()" title="Account & Settings"></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar" id="topbar"><span id="topbarTitle">Home</span></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="composer" id="inlineComposer">
+        <div id="composerAv" class="avatar"></div>
+        <div style="flex:1">
+          <div class="reply-ctx hide" id="ctx"></div>
+          <textarea id="txt" placeholder="What's happening?" maxlength="500"></textarea>
+          <div class="composer-actions">
+            <div class="composer-icons">
+              <label title="Add photo">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <input id="pFile" type="file" accept="image/*" hidden>
+              </label>
+              <span id="pName" style="font-size:13px;color:var(--muted)"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span id="cnt" style="color:var(--muted);font-size:12px">0/500</span>
+              <button class="btn-post" id="send" disabled>Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="head"></div>
+      <div id="feed"></div>
+    </main>
+
+    <aside class="right">
+      <div class="search">
+        <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" placeholder="Search posts or #tags">
+      </div>
+      <div class="widget">
+        <h3>Roleplay tips</h3>
+        <div class="widget-item">
+          <div style="font-weight:700;font-size:14px">Use @handles</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:2px">Mention your friend with @theirhandle</div>
+        </div>
+        <div class="widget-item">
+          <div style="font-weight:700;font-size:14px">Hashtags work</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:2px">Click any #tag to filter posts</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Compose Modal -->
+<div id="composeModal" class="modal-backdrop hide" onclick="if(event.target===this) closeCompose()">
+  <div class="modal">
+    <div class="modal-header">
+      <button class="icon-close" onclick="closeCompose()" title="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <button class="btn-post" id="modalSend" disabled>Post</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:14px">
+        <div id="modalAv" class="avatar"></div>
+        <div style="flex:1">
+          <textarea id="modalTxt" placeholder="What's happening?" maxlength="500" style="width:100%;font-size:17px;min-height:110px;background:transparent;resize:none"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+            <label style="color:var(--accent);cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              Media
+              <input id="modalFile" type="file" accept="image/*" hidden>
+            </label>
+            <span id="modalCnt" style="color:var(--muted);font-size:12px">0/500</span>
+          </div>
+          <div id="modalFileName" style="color:var(--muted);font-size:13px;margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settingsModal" class="modal-backdrop hide" onclick="if(event.target===this) closeSettings()">
+  <div class="modal" style="width:min(380px,94vw)">
+    <div class="modal-header">
+      <button class="icon-close" onclick="closeSettings()" title="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <strong>Settings</strong>
+      <div style="width:32px"></div>
+    </div>
+    <div class="modal-body">
+      <div class="settings-row">
+        <span>Appearance</span>
+        <button id="themeBtn" onclick="toggleTheme()">Toggle</button>
+      </div>
+      <div class="settings-row">
+        <span>Edit profile</span>
+        <button onclick="closeSettings(); openEdit()">Open</button>
+      </div>
+      <div class="settings-row">
+        <span>Account</span>
+        <button style="color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="sb.auth.signOut()">Log out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile -->
+<dialog id="editD" onclick="if(event.target===this) this.close()">
+  <div class="edit-modal">
+    <div class="edit-header">
+      <div class="edit-header-left">
+        <button class="icon-close" onclick="editD.close()" title="Close">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <span>Edit profile</span>
+      </div>
+      <button class="btn-post" id="eSave">Save</button>
+    </div>
+    <div class="edit-banner" id="eBannerPreview">
+      <label class="edit-banner-btn" title="Add banner">
+        <span class="edit-cam-pill">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <input id="eBanner" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+    <div class="edit-avatar-wrap">
+      <div class="edit-avatar" id="eAvatarPreview"></div>
+      <label class="edit-avatar-btn" title="Change photo">
+        <span class="edit-cam-pill" style="width:36px;height:36px">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <input id="eFile" type="file" accept="image/*" hidden>
+      </label>
+    </div>
+    <div class="edit-fields">
+      <div class="field">
+        <label>Name</label>
+        <input id="eName" maxlength="50" placeholder="Name">
+        <div class="char-count"><span id="eNameCount">0</span>/50</div>
+      </div>
+      <div class="field">
+        <label>Bio</label>
+        <textarea id="eBio" maxlength="160" placeholder="Bio"></textarea>
+        <div class="char-count"><span id="eBioCount">0</span>/160</div>
+      </div>
+      <div class="field">
+        <label>Avatar color</label>
+        <input id="eColor" type="color" style="width:52px;height:34px;padding:0;border:1px solid var(--border-strong);border-radius:8px;cursor:pointer">
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Admin -->
+<dialog id="admD" onclick="if(event.target===this) this.close()">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2 style="font-size:19px;font-weight:800">Admin · Members</h2>
+      <button class="icon-close" onclick="admD.close()" title="Close">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="admList"></div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ============================================================
+// CUSTOM ROOKERY LOGO:
+// Replace the SVG below with your own image or SVG!
+// Example with an image file:
+// const ROOKERY_LOGO = `<img src="logo.png" alt="Rookery" class="brand-logo">`;
+// ============================================================
+const ROOKERY_LOGO = `
+  <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 7h.01"/>
+    <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/>
+    <path d="m20 7 2 .5-2 .5"/>
+    <path d="M10 18v3"/>
+    <path d="M14 17.75V21"/>
+    <path d="M7 18a6 6 0 0 0 3.84-10.61"/>
+  </svg>
+`;
+document.querySelectorAll('[data-brand-slot]').forEach(slot => slot.innerHTML = ROOKERY_LOGO);
+
+const SUPABASE_URL = "https://itczoioeoqlzuchrwvqt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_v5ShA4OIg4l-uBD924o_pQ_Bz7WFs0B";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; };
+
+let me=null, posts=[], likes=[], follows=[], view={t:'all'}, replyTo=null, pending=null, modalPending=null, signup=false, timer=null, searchQuery='';
+
+const ICONS = {
+  check: `<svg class="check" viewBox="0 0 24 24"><path fill="#38bdf8" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.96-3.96-1.02-1.02-2.6-1.42-3.96-.96-.64-1.3-1.87-2.19-3.34-2.19s-2.7.89-3.33 2.2c-1.39-.46-2.9-.2-3.96.96-1.02 1.02-1.42 2.6-.96 3.96-1.3.64-2.19 1.87-2.19 3.34s.89 2.7 2.2 3.33c-.46 1.39-.2 2.9.96 3.96 1.02 1.02 2.6 1.42 3.96.96.64 1.3 1.87 2.19 3.34 2.19s2.7-.89 3.33-2.2c1.39.46 2.9.2 3.96-.96 1.02-1.02 1.42-2.6.96-3.96 1.3-.63 2.19-1.86 2.19-3.33zM9.74 15.92l-3.17-3.17 1.41-1.41 1.76 1.76 4.41-4.41 1.41 1.41-5.82 5.82z"/></svg>`,
+  heart: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  heartFill: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  reply: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`,
+  trash: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  calendar: `<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  arrowLeft: `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`
+};
+
+function avatar(p, node, big=false) {
+  const a = node || el('div', big ? 'profile-avatar' : 'avatar');
+  if (!node) a.className = big ? 'profile-avatar' : 'avatar';
+  if (p.avatar_url) {
+    a.style.backgroundImage = `url("${p.avatar_url}")`;
+    a.textContent = '';
+  } else {
+    a.style.backgroundImage = '';
+    a.style.background = (p.color||'#38bdf8') + '33';
+    a.style.boxShadow = big ? '0 8px 24px rgba(0,0,0,0.45)' : `inset 0 0 0 2px ${p.color||'#38bdf8'}`;
+    a.textContent = (p.display_name||'?')[0].toUpperCase();
+  }
+  if (!big && p.handle) {
+    a.onclick = e => { e.stopPropagation(); openProfile(p.handle); };
+  }
+  return a;
+}
+
+function nameLine(p) {
+  const wrap = el('div','post-header');
+  const n = el('span','name', p.display_name);
+  n.onclick = e => { e.stopPropagation(); openProfile(p.handle); };
+  wrap.appendChild(n);
+  if (p.verified) { const s=el('span'); s.innerHTML=ICONS.check; wrap.appendChild(s); }
+  if (p.badge) wrap.appendChild(el('span','badge', p.badge));
+  wrap.appendChild(el('span','handle', '@'+p.handle));
+  return wrap;
+}
+
+function ago(t) {
+  const s = (Date.now()-new Date(t))/1000;
+  if (s<60) return 'now';
+  if (s<3600) return Math.floor(s/60)+'m';
+  if (s<86400) return Math.floor(s/3600)+'h';
+  return new Date(t).toLocaleDateString();
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  if (next === 'light') html.setAttribute('data-theme','light');
+  else html.removeAttribute('data-theme');
+  localStorage.setItem('theme', next);
+  $('themeBtn').textContent = next === 'light' ? 'Switch to Dark' : 'Switch to Light';
+}
+(function(){ if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme','light'); })();
+
+function showBanPage(profile) {
+  $('authView').classList.add('hide');
+  $('appView').classList.add('hide');
+  $('banView').classList.remove('hide');
+  const isPermanent = !profile.banned_until;
+  const typeEl = $('banType');
+  typeEl.textContent = isPermanent ? 'Permanent Ban' : 'Temporary Ban';
+  typeEl.className = 'ban-type ' + (isPermanent ? 'permanent' : 'temporary');
+  $('banReason').textContent = profile.ban_reason || 'No reason provided.';
+  if (isPermanent) {
+    $('banUntilWrap').classList.add('hide');
+  } else {
+    $('banUntilWrap').classList.remove('hide');
+    $('banUntilDate').textContent = new Date(profile.banned_until).toLocaleString();
+  }
+}
+
+function isCurrentlyBanned(profile) {
+  if (!profile.is_banned) return false;
+  if (!profile.banned_until) return true;
+  return new Date(profile.banned_until) > new Date();
+}
+
+function showAuth(on){ $('authView').classList.toggle('hide',!on); $('appView').classList.toggle('hide',on); }
+function setSignup(v){
+  signup=v;
+  $('signupFields').classList.toggle('hide',!v);
+  $('aGo').textContent = v ? 'Create account' : 'Sign in';
+  $('aSwap').textContent = v ? 'Already have an account? Sign in' : 'Create an account';
+  $('authSub').textContent = v ? 'Join the flock' : 'Sign in to the flock';
+  $('aErr').textContent='';
+}
+$('aSwap').onclick = () => setSignup(!signup);
+$('aGo').onclick = async () => {
+  const email=$('aEmail').value.trim(), password=$('aPass').value, err=$('aErr');
+  err.textContent='';
+  if (!signup) {
+    const {error} = await sb.auth.signInWithPassword({email,password});
+    if (error) err.textContent=error.message;
+    return;
+  }
+  const handle=$('aHandle').value.trim().toLowerCase();
+  if (!/^\w{2,20}$/.test(handle)) { err.textContent='Handle: 2-20 letters, numbers or _'; return; }
+  const {data:taken} = await sb.from('profiles').select('id').eq('handle',handle).maybeSingle();
+  if (taken) { err.textContent='Handle taken'; return; }
+  const {data,error} = await sb.auth.signUp({email,password,options:{data:{handle,name:$('aName').value.trim(),color:$('aColor').value}}});
+  if (error) err.textContent=error.message;
+  else if (!data.session) err.textContent='Check your email to confirm, then sign in.';
+};
+sb.auth.onAuthStateChange((_e,s)=>{ if(s) boot(s.user.id); else { me=null; showAuth(true); $('banView').classList.add('hide'); } });
+
+async function boot(uid) {
+  const {data,error} = await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
+  if (!data) { showAuth(true); $('aErr').textContent='Profile missing. '+(error?.message||''); return; }
+  if (isCurrentlyBanned(data)) { showBanPage(data); return; }
+  me=data;
+  $('banView').classList.add('hide');
+  showAuth(false);
+  $('admBtn').classList.toggle('hide', !me.is_admin);
+  avatar(me, $('composerAv'));
+  avatar(me, $('modalAv'));
+  const pill=$('mePill'); pill.innerHTML='';
+  const pillAv = avatar(me);
+  pillAv.onclick = null;
+  pill.appendChild(pillAv);
+  const meta=el('div','meta');
+  meta.innerHTML=`<div style="font-weight:700;font-size:14px">${me.display_name}</div><div style="color:var(--muted);font-size:12px">@${me.handle}</div>`;
+  pill.appendChild(meta);
+  await load();
+  handleRoute();
+  clearTimeout(timer);
+  sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(timer);timer=setTimeout(load,300);}).subscribe();
+}
+
+async function load() {
+  const [p,l,f] = await Promise.all([
+    sb.from('posts')
+      .select('*, profiles!posts_user_id_fkey(handle,display_name,color,verified,badge,avatar_url)')
+      .order('created_at',{ascending:false})
+      .limit(300),
+    sb.from('likes').select('*'),
+    sb.from('follows').select('*')
+  ]);
+  posts = p.data || [];
+  likes = l.data || [];
+  follows = f.data || [];
+  render();
+}
+
+function rich(box,text) {
+  text.split(/(#\w+|@\w+)/g).forEach(s=>{
+    if (/^[#@]\w+$/.test(s)) {
+      const a=el('span','tag',s);
+      a.onclick=e=>{ e.stopPropagation(); s[0]==='#' ? (view={t:'tag',v:s},render()) : openProfile(s.slice(1).toLowerCase()); };
+      box.appendChild(a);
+    } else box.appendChild(document.createTextNode(s));
+  });
+}
+
+function postEl(p, isReply) {
+  const card=el('div','post'+(isReply?' reply':''));
+  card.appendChild(avatar(p.profiles));
+  const body=el('div','post-body');
+  const header=nameLine(p.profiles);
+  header.appendChild(el('span','time',' · '+ago(p.created_at)));
+  body.appendChild(header);
+  const content=el('div','content'); rich(content,p.body); body.appendChild(content);
+  if (p.image_url) {
+    const img=el('img','post-img'); img.src=p.image_url; img.loading='lazy';
+    img.onclick=e=>{e.stopPropagation(); window.open(p.image_url,'_blank');};
+    body.appendChild(img);
+  }
+  const mine=likes.filter(x=>x.post_id===p.id);
+  const liked=mine.some(x=>x.user_id===me.id);
+  const acts=el('div','actions');
+
+  const likeBtn=el('button', liked?'liked':'');
+  likeBtn.innerHTML = `${liked ? ICONS.heartFill : ICONS.heart}<span>${mine.length}</span>`;
+  likeBtn.onclick=async e=>{
+    e.stopPropagation();
+    if (liked) await sb.from('likes').delete().match({user_id:me.id,post_id:p.id});
+    else await sb.from('likes').insert({user_id:me.id,post_id:p.id});
+    load();
+  };
+  acts.appendChild(likeBtn);
+
+  if (!isReply) {
+    const rb=el('button');
+    rb.innerHTML = `${ICONS.reply}<span>Reply</span>`;
+    rb.onclick=e=>{
+      e.stopPropagation();
+      replyTo=p;
+      $('ctx').textContent='Replying to @'+p.profiles.handle+' · tap to cancel';
+      $('ctx').classList.remove('hide');
+      $('txt').focus();
+    };
+    acts.appendChild(rb);
+  }
+
+  if (p.user_id===me.id || me.is_admin) {
+    const db=el('button','del-btn');
+    db.title = 'Delete post';
+    db.innerHTML = ICONS.trash;
+    db.onclick=async e=>{
+      e.stopPropagation();
+      if (confirm('Delete post?')) { await sb.from('posts').delete().eq('id',p.id); load(); }
+    };
+    acts.appendChild(db);
+  }
+
+  body.appendChild(acts);
+  card.appendChild(body);
+  return card;
+}
+
+function render() {
+  const feed = $('feed');
+  feed.style.animation = 'none';
+  feed.offsetHeight;
+  feed.style.animation = null;
+
+  const tabs=$('tabs'); tabs.textContent='';
+  const head=$('head'); head.textContent='';
+  const topbar = $('topbar');
+
+  if (view.t === 'all' || view.t === 'following') {
+    [['all','Everyone'],['following','Following']].forEach(([k,l])=>{
+      const b=el('button', view.t===k?'active':'', l);
+      b.onclick=()=>{view={t:k}; location.hash = k==='all' ? '' : '#/following'; render();};
+      tabs.appendChild(b);
+    });
+    $('inlineComposer').classList.remove('hide');
+    topbar.innerHTML = `<span id="topbarTitle">Home</span>`;
+  } else {
+    $('inlineComposer').classList.add('hide');
+  }
+
+  if (view.t==='user') {
+    const u = view.u;
+    const banner = el('div','profile-banner');
+    if (u.banner_url) banner.style.backgroundImage = `url("${u.banner_url}")`;
+    head.appendChild(banner);
+    const header = el('div','profile-header');
+    const avWrap = el('div','profile-avatar-wrap');
+    const av = el('div','profile-avatar');
+    avatar(u, av, true);
+    avWrap.appendChild(av);
+    const actions = el('div','profile-actions');
+    if (u.id === me.id) {
+      const editBtn = el('button','btn-outline','Edit profile');
+      editBtn.onclick = openEdit;
+      actions.appendChild(editBtn);
+    } else {
+      const isF = follows.some(x => x.follower === me.id && x.followee === u.id);
+      const fb = el('button', isF ? 'btn-outline' : 'btn-follow', isF ? 'Following' : 'Follow');
+      fb.onclick = async () => {
+        if (isF) await sb.from('follows').delete().match({follower:me.id, followee:u.id});
+        else await sb.from('follows').insert({follower:me.id, followee:u.id});
+        load();
+      };
+      actions.appendChild(fb);
+    }
+    avWrap.appendChild(actions);
+    header.appendChild(avWrap);
+    const nameRow = el('div','profile-name');
+    nameRow.appendChild(document.createTextNode(u.display_name));
+    if (u.verified) { const s = el('span'); s.innerHTML = ICONS.check; nameRow.appendChild(s); }
+    if (u.badge) nameRow.appendChild(el('span','badge', u.badge));
+    header.appendChild(nameRow);
+    header.appendChild(el('div','profile-handle', '@'+u.handle));
+    if (u.bio) header.appendChild(el('div','profile-bio', u.bio));
+    const meta = el('div','profile-meta');
+    const joined = new Date(u.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    meta.innerHTML = `${ICONS.calendar}<span>Joined ${joined}</span>`;
+    header.appendChild(meta);
+    const followers = follows.filter(x => x.followee === u.id).length;
+    const following = follows.filter(x => x.follower === u.id).length;
+    const stats = el('div','profile-stats');
+    stats.innerHTML = `<span><strong>${following}</strong> Following</span><span><strong>${followers}</strong> Followers</span>`;
+    header.appendChild(stats);
+    head.appendChild(header);
+    const tabPosts = el('button','active','Posts');
+    tabs.appendChild(tabPosts);
+    topbar.innerHTML = `
+      <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
+      <div>
+        <div>${u.display_name}</div>
+        <small>${posts.filter(p => p.user_id === u.id && !p.parent_id).length} posts</small>
+      </div>
+    `;
+  }
+
+  if (view.t==='tag') {
+    topbar.innerHTML = `
+      <button class="back" onclick="goHome()" title="Back">${ICONS.arrowLeft}</button>
+      <div>${view.v}</div>
+    `;
+  }
+
+  feed.textContent='';
+  const fol=new Set(follows.filter(x=>x.follower===me.id).map(x=>x.followee)); fol.add(me.id);
+  let top=posts.filter(p=>!p.parent_id);
+  if (view.t==='following') top=top.filter(p=>fol.has(p.user_id));
+  if (view.t==='tag') top=posts.filter(p=>p.body.toLowerCase().includes(view.v.toLowerCase()));
+  if (view.t==='user') top=posts.filter(p=>p.user_id===view.u.id && !p.parent_id);
+  if (searchQuery) {
+    top = top.filter(p =>
+      p.body.toLowerCase().includes(searchQuery) ||
+      p.profiles?.display_name?.toLowerCase().includes(searchQuery) ||
+      p.profiles?.handle?.toLowerCase().includes(searchQuery)
+    );
+  }
+
+  if (!top.length) {
+    feed.appendChild(el('div','empty', view.t==='user' ? 'No posts yet.' : 'No posts yet. Say something.'));
+    return;
+  }
+  top.forEach(p=>{
+    const wrap=el('div');
+    wrap.appendChild(postEl(p,false));
+    posts.filter(x=>x.parent_id===p.id).reverse().forEach(x=>wrap.appendChild(postEl(x,true)));
+    feed.appendChild(wrap);
+  });
+}
+
+$('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  render();
+});
+
+function goHome() {
+  view = { t: 'all' };
+  location.hash = '';
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  $('navHome').classList.add('active');
+  render();
+}
+function openMyProfile() { openProfile(me.handle); }
+function openProfile(handle) {
+  location.hash = '#/profile/' + handle;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  if (handle === me.handle) $('navProfile').classList.add('active');
+}
+
+async function handleRoute() {
+  const hash = location.hash.slice(1);
+  if (hash.startsWith('/profile/')) {
+    const handle = hash.replace('/profile/', '').toLowerCase();
+    const { data } = await sb.from('profiles').select('*').eq('handle', handle).maybeSingle();
+    if (data) { view = { t: 'user', u: data }; render(); return; }
+  }
+  if (hash === '/following') { view = { t: 'following' }; render(); return; }
+  view = { t: 'all' };
+  render();
+}
+window.addEventListener('hashchange', handleRoute);
+
+function openCompose() {
+  $('composeModal').classList.remove('hide');
+  $('modalTxt').value = '';
+  $('modalCnt').textContent = '0/500';
+  $('modalSend').disabled = true;
+  modalPending = null;
+  $('modalFileName').textContent = '';
+  $('modalTxt').focus();
+}
+function closeCompose() { $('composeModal').classList.add('hide'); }
+function openSettings() {
+  $('settingsModal').classList.remove('hide');
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  $('themeBtn').textContent = isLight ? 'Switch to Dark' : 'Switch to Light';
+}
+function closeSettings() { $('settingsModal').classList.add('hide'); }
+
+function openEdit() {
+  $('eName').value = me.display_name || '';
+  $('eBio').value = me.bio || '';
+  $('eColor').value = me.color || '#38bdf8';
+  $('eNameCount').textContent = (me.display_name || '').length;
+  $('eBioCount').textContent = (me.bio || '').length;
+  $('eBannerPreview').style.backgroundImage = me.banner_url ? `url("${me.banner_url}")` : '';
+  avatar(me, $('eAvatarPreview'), true);
+  $('editD').showModal();
+}
+
+$('eFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) {
+    $('eAvatarPreview').style.backgroundImage = `url("${URL.createObjectURL(f)}")`;
+    $('eAvatarPreview').textContent = '';
+  }
+});
+$('eBanner').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) $('eBannerPreview').style.backgroundImage = `url("${URL.createObjectURL(f)}")`;
+});
+
+$('eName').addEventListener('input', () => { $('eNameCount').textContent = $('eName').value.length; });
+$('eBio').addEventListener('input', () => { $('eBioCount').textContent = $('eBio').value.length; });
+
+$('txt').oninput = () => {
+  $('cnt').textContent = $('txt').value.length + '/500';
+  $('send').disabled = !$('txt').value.trim();
+};
+$('modalTxt').oninput = () => {
+  $('modalCnt').textContent = $('modalTxt').value.length + '/500';
+  $('modalSend').disabled = !$('modalTxt').value.trim();
+};
+$('ctx').onclick = () => { replyTo = null; $('ctx').classList.add('hide'); };
+$('pFile').onchange = e => { pending = e.target.files[0]||null; $('pName').textContent = pending ? pending.name : ''; };
+$('modalFile').onchange = e => { modalPending = e.target.files[0]||null; $('modalFileName').textContent = modalPending ? modalPending.name : ''; };
+
+async function doPost(body, file, isModal=false) {
+  const btn = isModal ? $('modalSend') : $('send');
+  btn.disabled = true;
+  let img = '';
+  if (file) {
+    img = await upl(file);
+    if (img === null) { btn.disabled = false; return; }
+  }
+  const { error } = await sb.from('posts').insert({
+    user_id: me.id,
+    body: body.trim(),
+    parent_id: replyTo ? replyTo.id : null,
+    image_url: img || null
+  });
+  if (error) {
+    alert(error.message);
+    btn.disabled = false;
+  } else {
+    if (isModal) closeCompose();
+    else {
+      $('txt').value = '';
+      $('cnt').textContent = '0/500';
+      pending = null;
+      $('pFile').value = '';
+      $('pName').textContent = '';
+      replyTo = null;
+      $('ctx').classList.add('hide');
+    }
+    load();
+  }
+}
+$('send').onclick = () => doPost($('txt').value, pending, false);
+$('modalSend').onclick = () => doPost($('modalTxt').value, modalPending, true);
+
+async function upl(file) {
+  if (!file.type.startsWith('image/') || file.size > 3e6) {
+    alert('Image under 3MB only');
+    return null;
+  }
+  const path = `${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,6)}.${(file.name.split('.').pop()||'png').replace(/\W/g,'')}`;
+  const { error } = await sb.storage.from('uploads').upload(path, file);
+  if (error) { alert(error.message); return null; }
+  return sb.storage.from('uploads').getPublicUrl(path).data.publicUrl;
+}
+
+$('eSave').onclick = async () => {
+  const saveBtn = $('eSave');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving...';
+  let av = me.avatar_url || '';
+  const f = $('eFile').files[0];
+  if (f) {
+    const u = await upl(f);
+    if (u) av = u;
+  }
+  await sb.from('profiles').update({
+    display_name: $('eName').value.trim() || me.display_name,
+    bio: $('eBio').value,
+    color: $('eColor').value,
+    avatar_url: av
+  }).eq('id', me.id);
+  saveBtn.disabled = false;
+  saveBtn.textContent = 'Save';
+  editD.close();
+  boot(me.id);
+};
+
+async function openAdmin(selectedId = '') {
+  const { data } = await sb.from('profiles').select('*').order('created_at');
+  const users = data || [];
+  const box = $('admList');
+  box.textContent = '';
+
+  const select = el('select', 'admin-select');
+  const placeholder = el('option', null, 'Select a user...');
+  placeholder.value = '';
+  select.appendChild(placeholder);
+
+  users.forEach(u => {
+    const opt = el('option', null, `${u.display_name} (@${u.handle})${u.is_banned ? ' · Banned' : ''}`);
+    opt.value = u.id;
+    if (u.id === selectedId) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  const editorWrap = el('div');
+
+  function renderUserForm(uid) {
+    editorWrap.textContent = '';
+    const u = users.find(x => x.id === uid);
+    if (!u) {
+      editorWrap.appendChild(el('div', 'admin-empty', 'Choose a member from the dropdown above to edit their profile, badge, or ban status.'));
+      return;
+    }
+
+    const row = el('div', 'admin-member');
+    row.style.marginBottom = '0';
+    row.innerHTML = `<div style="font-weight:800;font-size:15px;margin-bottom:10px">${u.display_name} <span style="color:var(--muted);font-weight:500">@${u.handle}</span></div>`;
+
+    const nm = el('input', 'admin-input'); nm.value = u.display_name; nm.placeholder = 'Display name';
+    const bd = el('input', 'admin-input'); bd.value = u.badge || ''; bd.placeholder = 'Badge (e.g. Mod, VIP)';
+
+    const lab = el('label', 'checkbox-row');
+    lab.style.margin = '8px 0 10px';
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!u.verified;
+    lab.append(cb, document.createTextNode('Verified checkmark'));
+
+    const banBox = el('div', 'ban-controls');
+    const banTitle = el('div');
+    banTitle.style.cssText = `font-weight:700;font-size:13px;margin-bottom:8px;color:${u.is_banned ? '#f87171' : 'var(--muted)'}`;
+    banTitle.textContent = u.is_banned ? 'Currently Banned' : 'Moderation & Bans';
+
+    const banCheck = el('label', 'checkbox-row');
+    banCheck.style.marginBottom = '8px';
+    const banCb = el('input'); banCb.type = 'checkbox'; banCb.checked = !!u.is_banned;
+    banCheck.append(banCb, document.createTextNode('Restrict / Ban account'));
+
+    const reason = el('textarea'); reason.placeholder = 'Ban reason shown to user...'; reason.value = u.ban_reason || ''; reason.rows = 2;
+
+    const durLabel = el('label', 'field-lbl', 'Duration');
+    const duration = el('select');
+    duration.innerHTML = `
+      <option value="permanent">Permanent</option>
+      <option value="1h">1 hour</option>
+      <option value="24h">24 hours</option>
+      <option value="7d">7 days</option>
+      <option value="30d">30 days</option>
+    `;
+
+    banBox.append(banTitle, banCheck, reason, durLabel, duration);
+
+    const go = el('button', 'btn-post', 'Save changes');
+    go.style.marginTop = '12px';
+    go.onclick = async () => {
+      go.disabled = true;
+      go.textContent = 'Saving...';
+      let banned_until = null;
+      if (banCb.checked && duration.value !== 'permanent') {
+        const now = new Date();
+        if (duration.value === '1h') now.setHours(now.getHours() + 1);
+        if (duration.value === '24h') now.setDate(now.getDate() + 1);
+        if (duration.value === '7d') now.setDate(now.getDate() + 7);
+        if (duration.value === '30d') now.setDate(now.getDate() + 30);
+        banned_until = now.toISOString();
+      }
+      const { error } = await sb.from('profiles').update({
+        display_name: nm.value.trim() || u.display_name,
+        badge: bd.value.trim() || null,
+        verified: cb.checked,
+        is_banned: banCb.checked,
+        ban_reason: reason.value.trim(),
+        banned_until: banCb.checked ? banned_until : null
+      }).eq('id', u.id);
+      await sb.rpc('admin_set', { target: u.id, v: cb.checked, b: bd.value.trim(), n: nm.value.trim() });
+      go.disabled = false;
+      go.textContent = error ? 'Failed' : 'Saved';
+      if (!error) setTimeout(() => openAdmin(u.id), 600);
+    };
+
+    row.append(nm, bd, lab, banBox, go);
+    editorWrap.appendChild(row);
+  }
+
+  select.onchange = () => renderUserForm(select.value);
+  box.append(select, editorWrap);
+  renderUserForm(selectedId);
+  if (!admD.open) admD.showModal();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeCompose();
+    closeSettings();
+  }
+});
+
+sb.auth.getSession().then(({data}) => { if (!data.session) showAuth(true); });
+</script>
+</body>
+</html>
